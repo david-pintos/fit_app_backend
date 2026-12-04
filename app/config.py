@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +24,18 @@ class Settings(BaseSettings):
     secret_key: str
     hash_algorithm: str = "HS256"
     access_token_expire_days: int = 30
+
+    # Database
+    database_user: str
+    database_pass: SecretStr
+    database_host: str = "127.0.0.1"
+    database_port: int = 5432
+    database_db: str
+
+    # Admin User
+    admin_username: str = "admin"
+    admin_fullname: str = "admin"
+    admin_hashed_password: str
 
 
 @lru_cache(maxsize=1)

@@ -6,19 +6,11 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
+from sqlmodel import Session, select
 
 from app.config import Settings, get_settings
-from app.database.models import User
-from app.users.models import UserModel
-
-fake_users_db = {
-    "Test_user": User(
-        username="Test_user",
-        fullname="Super Unuseful User",
-        email="testing.user@testing.com",
-        hashed_password="$argon2id$v=19$m=65536,t=3,p=4$WIq6s5MFnGNgKu/Jz/Qw0w$d7j/efZCPVFszjcF0KzJ0u4vRhUnJzU5DNQ+OMSWwvk",
-    )
-}
+from app.database.connection import SessionDep
+from app.users.models import User, UserModel
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -30,13 +22,14 @@ class Authentication:
     #   Checks hash for unexisting users for security purposes.
     DUMMY_HASH = password_hash.hash("dummypassword")
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, db_session: Session):
         self._settings = settings
+        self._db_session = db_session
 
     def get_user(self, username: str) -> User | None:
-        if username in fake_users_db:
-            return fake_users_db[username]
-        return None
+        statement = select(User).where(User.username == username)
+
+        return self._db_session.exec(statement).first()
 
     # PASSWORDS MANAGEMENT
 
@@ -111,8 +104,9 @@ class Authentication:
 
 def get_authentication_service(
     settings: Annotated[Settings, Depends(get_settings)],
+    db_session: SessionDep,
 ) -> Authentication:
-    return Authentication(settings=settings)
+    return Authentication(settings=settings, db_session=db_session)
 
 
 # TODO: This functions shall be moved to autorization services
