@@ -132,6 +132,10 @@ fit_app_backend/
 |---- app/
       |---- main.py
       |---- config.py
+      |---- database/
+      |     |---- connection.py
+      |     |---- init_db.py
+      |     |---- models.py
       |---- security/
       |     |---- authentication.py
       |     |---- models.py
