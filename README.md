@@ -14,6 +14,8 @@ Current functionality includes:
 
 - REST API development using FastAPI.
 - Configuration management with Pydantic Settings.
+- PostgreSQL database implementation with SQLModel and SQLAlchemy
+- Database migration scripts based on Alembic
 - Authentication based on JSON Web Tokens (JWT).
 - Password hashing and verification using pwdlib.
 - Dependency-based authentication and user validation.
@@ -74,6 +76,14 @@ This options must be defined on an environment script named `settings.env`, the 
 | SECRET_KEY | Secret key used to sign and verify JWT tokens. Generate a secure random value using `openssl rand -hex 32`. |
 | HASH_ALGORITHM | JWT signing algorithm. The default configuration uses HS256. |
 | ACCESS_TOKEN_EXPIRE_DAYS | Access token validity period, expressed in days. |
+| DATABASE_USER | User for database connection. |
+| DATABASE_PASS | Database password for the given user. |
+| DATABASE_HOST | Database URL or host. |
+| DATABASE_PORT | Database connection port. |
+| DATABASE_DB | Name of the PostgreSQL database to connect. |
+| ADMIN_USERNAME | Administrator's username. It's created on first boot of the API. |
+| ADMIN_FULLNAME | Administrator's fullname. |
+| ADMIN_HASHED_PASSWORD | Administrator's password hashed with argon2 algorithm. |
 
 Example:
 
@@ -81,6 +91,15 @@ Example:
 SECRET_KEY="test-key-example"
 ALGORITHM="HS256"
 ACCESS_TOKEN_EXPIRE_DAYS=15
+
+DATABASE_USER=test
+DATABASE_PASS=test1234
+DATABASE_HOST=127.0.0.1
+DATABASE_DB=fitappdb
+
+ADMIN_USERNAME=admin
+ADMIN_FULLNAME=admin
+ADMIN_HASHED_PASSWORD=$argon2id$v=19$m=65536,t=3,p=4$WIq6s5MFnGNgKu/Jz/Qw0w$d7j/efZCPVFszjcF0KzJ0u4vRhUnJzU5DNQ+OMSWwvk
 ```
 
 **Security considerations:**
@@ -90,6 +109,10 @@ ACCESS_TOKEN_EXPIRE_DAYS=15
 - Do not reuse development secrets in production.
 - Use HTTPS when deploying the API.
 - Review authentication and authorization settings before exposing the service publicly.
+
+## Database migrations
+
+All changes on the database models are managed by [Alembic](https://alembic.sqlalchemy.org/en/latest/) tool. This tool is documented on its own README file [here](/alembic/README.md)
 
 
 ## Project Structure
@@ -102,7 +125,10 @@ A simplified representation of the current structure is shown below:
 fit_app_backend/
 |---- pyproject.toml
 |---- settings.env
-|
+|---- alembic.ini
+|---- alembic/
+      |---- versions/
+      |---- env.py
 |---- app/
       |---- main.py
       |---- config.py
